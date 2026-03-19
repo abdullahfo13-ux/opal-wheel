@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>OPAL | عجلة حظ العيد</title>
+  <style>
+    :root {
+      --cream: #FCF5F0;
+      --mauve: #A86374;
+      --marsala: #9C4757;
+      --espresso: #5C2124;
+      --cacao: #370808;
+      --success: #87BA24;
+      --soft: rgba(252,245,240,0.72);
+      --card: rgba(252,245,240,0.84);
+      --border: rgba(92,33,36,0.14);
+      --text: #370808;
+      --muted: #7a5d5e;
+      --shadow: 0 24px 60px rgba(55,8,8,0.14);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Effra", "Effra Arabic", "Segoe UI", Tahoma, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 50% 110%, rgba(156,71,87,0.65), transparent 34%),
+        linear-gradient(180deg, #efe5dd 0%, var(--cream) 55%, #f4ebe5 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow: hidden;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      inset: auto;
+      width: 42vmin;
+      height: 42vmin;
+      background: linear-gradient(180deg, rgba(168,99,116,0.18), rgba(156,71,87,0.05));
+      clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+      filter: blur(8px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::before { top: 6%; left: 8%; }
+    body::after { bottom: 2%; right: 8%; opacity: 0.65; }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 1080px);
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: var(--shadow);
+    }
+
+    .wheel-wrap {
+      padding: 28px;
+      position: relative;
+      background:
+        radial-gradient(circle at 50% 110%, rgba(156,71,87,0.18), transparent 35%),
+        linear-gradient(180deg, rgba(252,245,240,0.96), rgba(252,245,240,0.84));
+    }
+
+    .title {
+      text-align: center;
+      font-family: "Forevs", Georgia, "Times New Roman", serif;
+      font-size: clamp(34px, 4.6vw, 52px);
+      margin: 0 0 6px;
+      font-weight: 500;
+      letter-spacing: 0.3px;
+      color: var(--espresso);
+    }
+
+    .subtitle {
+      text-align: center;
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.7;
+    }
+
+    .wheel-box {
+      position: relative;
+      width: min(72vw, 540px);
+      height: min(72vw, 540px);
+      margin: 0 auto;
+    }
+
+    .pointer {
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 22px solid transparent;
+      border-right: 22px solid transparent;
+      border-top: 42px solid var(--cream);
+      z-index: 5;
+      filter: drop-shadow(0 8px 10px rgba(55,8,8,0.18));
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.4);
+      box-shadow: inset 0 0 0 10px rgba(252,245,240,0.7), 0 16px 36px rgba(55,8,8,0.16);
+    }
+
+    .center-badge {
+      position: absolute;
+      inset: 50% auto auto 50%;
+      transform: translate(-50%, -50%);
+      width: 138px;
+      height: 138px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, var(--cream), #f1e2d8);
+      color: var(--espresso);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-family: "Forevs", Georgia, serif;
+      font-weight: 600;
+      font-size: 20px;
+      line-height: 1.2;
+      box-shadow: 0 12px 28px rgba(55,8,8,0.16);
+      border: 7px solid rgba(156,71,87,0.18);
+      z-index: 3;
+      padding: 14px;
+    }
+
+    .side {
+      padding: 28px;
+      background:
+        linear-gradient(180deg, rgba(252,245,240,0.94), rgba(252,245,240,0.88));
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(168,99,116,0.08);
+      color: var(--espresso);
+      border: 1px solid rgba(156,71,87,0.15);
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+
+    .result {
+      min-height: 156px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+      padding: 22px;
+      border-radius: 24px;
+      background: linear-gradient(180deg, rgba(168,99,116,0.09), rgba(252,245,240,0.65));
+      border: 1px solid rgba(156,71,87,0.14);
+      margin-bottom: 16px;
+      text-align: center;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.4);
+    }
+
+    .result small {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .discount {
+      font-size: clamp(30px, 4.8vw, 46px);
+      font-family: "Forevs", Georgia, serif;
+      color: var(--cacao);
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .message {
+      font-size: 18px;
+      color: var(--marsala);
+      font-weight: 700;
+    }
+
+    .controls { display: grid; gap: 12px; }
+
+    button {
+      width: 100%;
+      border: 0;
+      border-radius: 20px;
+      padding: 16px 18px;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+      font-family: inherit;
+    }
+
+    button:active { transform: scale(0.985); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .spin-btn {
+      color: var(--cream);
+      background: linear-gradient(180deg, var(--marsala), var(--cacao));
+      box-shadow: 0 12px 24px rgba(92,33,36,0.22);
+    }
+
+    .reset-btn {
+      color: var(--espresso);
+      background: rgba(255,255,255,0.48);
+      border: 1px solid rgba(156,71,87,0.12);
+    }
+
+    .list {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .item {
+      background: rgba(255,255,255,0.5);
+      border: 1px solid rgba(156,71,87,0.12);
+      border-radius: 16px;
+      padding: 12px;
+      text-align: center;
+      color: var(--espresso);
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .footer-note {
+      margin-top: 14px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 13px;
+    }
+
+    @media (max-width: 860px) {
+      .app { grid-template-columns: 1fr; }
+      .wheel-box { width: min(84vw, 500px); height: min(84vw, 500px); }
+      .side { padding-top: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="panel wheel-wrap">
+      <h1 class="title">OPAL Eid Wheel</h1>
+      <p class="subtitle">لف عجلة العيد واكتشف هديتك من أوبال<br>بأسلوب هادئ، فاخر، وممتع</p>
+      <div class="wheel-box">
+        <div class="pointer"></div>
+        <canvas id="wheel" width="700" height="700"></canvas>
+        <div class="center-badge">OPAL<br><span style="font-family:inherit;font-size:14px;font-weight:700;opacity:.78">THE QUIET RHYTHM OF LIFE</span></div>
+      </div>
+      <div class="footer-note">مصمم لآيباد الاستقبال أو الكاشير ويعمل بلمسة واحدة</div>
+    </section>
+
+    <aside class="panel side">
+      <div class="badge">☕ تجربة عيد تفاعلية لعملاء OPAL</div>
+      <div class="result" id="resultBox">
+        <small>النتيجة ستظهر هنا بعد تدوير العجلة</small>
+        <div class="discount" id="discountText">--</div>
+        <div class="message" id="messageText">جاهز للمفاجأة؟</div>
+      </div>
+
+      <div class="controls">
+        <button class="spin-btn" id="spinBtn">دوّر العجلة</button>
+        <button class="reset-btn" id="resetBtn">إعادة التهيئة</button>
+      </div>
+
+      <div class="list" id="discountList"></div>
+    </aside>
+  </div>
+
+  <script>
+    const segments = [
+      { label: 'قهوة اليوم مجانًا', color: '#9C4757', shade: '#5C2124' },
+      { label: 'القهوة الثانية مجانًا', color: '#A86374', shade: '#9C4757' },
+      { label: 'خصم ٢٥٪', color: '#5C2124', shade: '#370808' },
+      { label: 'خصم ٢٠٪', color: '#9C4757', shade: '#370808' },
+      { label: 'خصم ١٥٪', color: '#A86374', shade: '#5C2124' },
+      { label: 'ويفر مجانًا', color: '#5C2124', shade: '#9C4757' }
+    ];
+
+    const canvas = document.getElementById('wheel');
+    const ctx = canvas.getContext('2d');
+    const spinBtn = document.getElementById('spinBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const discountText = document.getElementById('discountText');
+    const messageText = document.getElementById('messageText');
+    const discountList = document.getElementById('discountList');
+
+    let rotation = 0;
+    let spinning = false;
+    const arc = (Math.PI * 2) / segments.length;
+    const radius = canvas.width / 2 - 16;
+    const cx = canvas.width / 2;
+    const cy = canvas.height / 2;
+
+    function renderList() {
+      discountList.innerHTML = '';
+      segments.forEach(s => {
+        const div = document.createElement('div');
+        div.className = 'item';
+        div.textContent = s.label;
+        discountList.appendChild(div);
+      });
+    }
+
+    function drawWheel() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rotation);
+      ctx.translate(-cx, -cy);
+
+      for (let i = 0; i < segments.length; i++) {
+        const start = i * arc - Math.PI / 2;
+        const end = start + arc;
+
+        const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+        grad.addColorStop(0, segments[i].color);
+        grad.addColorStop(1, segments[i].shade);
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, start, end);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + arc / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#FCF5F0';
+        ctx.font = 'bold 28px "Effra Arabic", "Segoe UI", sans-serif';
+        wrapText(ctx, segments[i].label, radius - 38, -8, 150, 30);
+        ctx.restore();
+      }
+
+      ctx.restore();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius + 5, 0, Math.PI * 2);
+      ctx.lineWidth = 10;
+      ctx.strokeStyle = 'rgba(252,245,240,0.92)';
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius - 18, 0, Math.PI * 2);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(252,245,240,0.34)';
+      ctx.stroke();
+    }
+
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = text.split(' ');
+      let line = '';
+      const lines = [];
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + ' ';
+        const metrics = ctx.measureText(testLine);
+        if (metrics.width > maxWidth && n > 0) {
+          lines.push(line.trim());
+          line = words[n] + ' ';
+        } else {
+          line = testLine;
+        }
+      }
+      lines.push(line.trim());
+      const offset = ((lines.length - 1) * lineHeight) / 2;
+      lines.forEach((ln, idx) => ctx.fillText(ln, x, y + (idx * lineHeight) - offset));
+    }
+
+    function easeOutCubic(t) {
+      return 1 - Math.pow(1 - t, 3);
+    }
+
+    function getWinningIndex(finalRotation) {
+      const normalized = ((Math.PI * 2 - (finalRotation % (Math.PI * 2))) + Math.PI / 2) % (Math.PI * 2);
+      return Math.floor(normalized / arc) % segments.length;
+    }
+
+    function spin() {
+      if (spinning) return;
+      spinning = true;
+      spinBtn.disabled = true;
+      discountText.textContent = '...';
+      messageText.textContent = 'لحظة جميلة قادمة...';
+
+      const startRotation = rotation;
+      const extraTurns = 6 + Math.random() * 3;
+      const randomOffset = Math.random() * Math.PI * 2;
+      const targetRotation = startRotation + extraTurns * Math.PI * 2 + randomOffset;
+      const duration = 4200;
+      const startTime = performance.now();
+
+      function animate(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(elapsed / duration, 1);
+        const eased = easeOutCubic(t);
+        rotation = startRotation + (targetRotation - startRotation) * eased;
+        drawWheel();
+
+        if (t < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          const winner = segments[getWinningIndex(rotation)];
+          discountText.textContent = winner.label;
+          messageText.textContent = `مبروك! هديتك من OPAL: ${winner.label}`;
+          spinBtn.disabled = false;
+          spinning = false;
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    function resetWheel() {
+      if (spinning) return;
+      rotation = 0;
+      drawWheel();
+      discountText.textContent = '--';
+      messageText.textContent = 'جاهز لهدية العيد؟';
+    }
+
+    spinBtn.addEventListener('click', spin);
+    resetBtn.addEventListener('click', resetWheel);
+
+    renderList();
+    drawWheel();
+  </script>
+</body>
+</html>
